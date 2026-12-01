@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayo Belajar Matematika! - MPI Kelas 1 SDLB</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito untuk keterbacaan anak usia dini / SDLB -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      overflow-x: hidden;
+    }
+
+    /* Kontainer Rasio 16:9 yang responsif untuk Papan Interaktif Digital (PID) */
+    .pid-stage {
+      width: 100%;
+      max-width: 1440px;
+      aspect-ratio: 16 / 9;
+      min-height: 600px;
+      background: #ffffff;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      border: 8px solid #38bdf8;
+      border-radius: 2rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 1024px) {
+      .pid-stage {
+        aspect-ratio: auto;
+        min-height: 92vh;
+        border-width: 4px;
+        border-radius: 1.25rem;
+      }
+    }
+
+    /* Mode Fullscreen (Native & Simulasi Layar Penuh untuk PID / iFrame) */
+    .pid-stage:fullscreen,
+    .pid-stage:-webkit-full-screen,
+    .pid-stage.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border-width: 4px !important;
+      z-index: 9999 !important;
+    }
+
+    /* Efek Tombol 3D Tactile (Sangat ramah sentuhan PID) */
+    .btn-3d {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+      transform: translateY(0);
+    }
+    .btn-3d:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-blue-3d { background: #3b82f6; box-shadow: 0 6px 0 #1d4ed8; color: white; }
+    .btn-green-3d { background: #22c55e; box-shadow: 0 6px 0 #15803d; color: white; }
+    .btn-yellow-3d { background: #facc15; box-shadow: 0 6px 0 #ca8a04; color: #1e293b; }
+    .btn-pink-3d { background: #ec4899; box-shadow: 0 6px 0 #be185d; color: white; }
+    .btn-purple-3d { background: #a855f7; box-shadow: 0 6px 0 #7e22ce; color: white; }
+    .btn-orange-3d { background: #f97316; box-shadow: 0 6px 0 #c2410c; color: white; }
+
+    /* Visual Objek 3D CSS */
+    .sphere-3d {
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #ff7b7b, #ef4444 60%, #991b1b 100%);
+      box-shadow: 0 12px 20px rgba(239, 68, 68, 0.35), inset -6px -6px 14px rgba(0,0,0,0.25);
+    }
+    .cube-3d {
+      border-radius: 1.5rem;
+      background: linear-gradient(145deg, #60a5fa, #2563eb);
+      box-shadow: 10px 10px 0 #1d4ed8, 0 15px 25px rgba(37, 99, 235, 0.3);
+    }
+    .pyramid-3d {
+      filter: drop-shadow(0 12px 12px rgba(234, 179, 8, 0.4));
+    }
+
+    /* Animasi Halus Ramah Anak */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.4s ease-in-out;
+    }
+
+    /* Custom Scrollbar halus jika layar kecil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; rounded: 99px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+  <!-- KONTENER UTAMA 16:9 PID -->
+  <main id="pid-stage" class="pid-stage">
+
+    <!-- TOP BAR: Identitas & Kontrol Suara / Menu Cepat -->
+    <header id="top-bar" class="bg-sky-50 border-b-4 border-sky-200 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-3">
+        <button onclick="goToPage(0)" class="btn-3d btn-blue-3d px-4 py-2 rounded-2xl font-extrabold text-base sm:text-lg flex items-center gap-2" title="Ke Halaman Sampul">
+          <span>🏠</span> <span class="hidden sm:inline">Beranda</span>
+        </button>
+        <div class="bg-white border-2 border-sky-300 px-3 py-1.5 rounded-2xl">
+          <span id="header-badge" class="font-extrabold text-sky-800 text-sm sm:text-lg">Matematika Kelas 1 SDLB</span>
+        </div>
+      </div>
+
+      <!-- Indikator Langkah Halaman -->
+      <div id="step-dots" class="hidden md:flex items-center gap-1.5"></div>
+
+      <!-- Tombol Audio Instruksi, Backsound, & Fullscreen -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleBgm()" id="btn-bgm" class="btn-3d bg-amber-100 border-2 border-amber-400 text-amber-900 px-3 py-2 rounded-2xl font-extrabold text-sm sm:text-base flex items-center gap-1.5" title="Musik Latar Ceria">
+          <span id="bgm-icon">🎵</span> <span class="hidden lg:inline">Musik</span>
+        </button>
+        <button onclick="repeatInstruction()" class="btn-3d btn-yellow-300 px-4 py-2 rounded-2xl font-extrabold text-base sm:text-lg flex items-center gap-2" title="Dengarkan Suara Instruksi">
+          <span>🔊</span> <span>Suara</span>
+        </button>
+        <button onclick="toggleFullscreen()" id="btn-fullscreen" class="btn-3d bg-purple-100 border-2 border-purple-400 text-purple-900 px-3 py-2 rounded-2xl font-extrabold text-sm sm:text-base flex items-center gap-1.5" title="Mode Layar Penuh PID">
+          <span id="fs-icon">⛶</span> <span class="hidden lg:inline" id="fs-text">Layar Penuh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- AREA KONTEN DINAMIS -->
+    <section id="content-area" class="flex-1 overflow-y-auto p-3 sm:p-5 flex flex-col justify-start items-center relative bg-gradient-to-b from-white to-sky-50/50">
+      <!-- Konten dirender lewat JavaScript -->
+    </section>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <footer id="bottom-bar" class="bg-slate-50 border-t-4 border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+      <button id="btn-prev" onclick="prevPage()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 px-5 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl flex items-center gap-2">
+        <span>⬅️</span> <span>Kembali</span>
+      </button>
+
+      <button id="btn-reset" onclick="resetCurrentActivity()" class="btn-3d btn-orange-300 px-5 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl flex items-center gap-2">
+        <span>🔄</span> <span>Ulangi</span>
+      </button>
+
+      <button id="btn-next" onclick="nextPage()" class="btn-3d btn-green-3d px-6 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl flex items-center gap-2">
+        <span id="btn-next-text">Lanjut</span> <span>➡️</span>
+      </button>
+    </footer>
+
+    <!-- OVERLAY UMPAN BALIK POSITIF (POPUP RAMAH ANAK) -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div id="feedback-card" class="bg-white border-8 border-green-400 rounded-3xl p-6 sm:p-10 max-w-md w-full text-center shadow-2xl animate-pop">
+        <div id="feedback-emoji" class="text-7xl sm:text-8xl mb-4 animate-bounce">🌟</div>
+        <h2 id="feedback-title" class="text-3xl sm:text-4xl font-black text-green-600 mb-2">Hebat!</h2>
+        <p id="feedback-desc" class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">Jawabanmu benar sekali!</p>
+        <button onclick="closeFeedback()" class="btn-3d btn-green-300 w-full py-4 rounded-2xl font-black text-2xl">
+          Lanjut 👍
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SISTEM AUDIO (WEB SPEECH API BAHASA INDONESIA & EFEK SUARA SINTETIS)
+     * =========================================================================
+     */
+    let currentInstructionText = "Selamat datang di Ayo Belajar Matematika!";
+    let audioCtx = null;
+    let bgmPlaying = false;
+    let bgmInterval = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.25, delay = 0) {
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        console.warn("Audio sintetis dilewati:", e);
+      }
+    }
+
+    function playPopSound() {
+      playTone(520, 'sine', 0.12, 0);
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 'triangle', 0.18, 0);     // C5
+      playTone(659.25, 'triangle', 0.18, 0.12);  // E5
+      playTone(783.99, 'triangle', 0.22, 0.24);  // G5
+      playTone(1046.5, 'triangle', 0.35, 0.36);  // C6
+    }
+
+    function playGentleTrySound() {
+      playTone(392.00, 'sine', 0.22, 0);    // G4
+      playTone(349.23, 'sine', 0.28, 0.18); // F4
+    }
+
+    // Backsound musik instrumen ceria (melodi xylophone & bass lembut) yang ramah anak
+    function toggleBgm() {
+      initAudioContext();
+      const icon = document.getElementById('bgm-icon');
+      const btn = document.getElementById('btn-bgm');
+      if (bgmPlaying) {
+        bgmPlaying = false;
+        clearInterval(bgmInterval);
+        icon.textContent = '🔇';
+        btn.classList.remove('bg-amber-300');
+        btn.classList.add('bg-amber-100');
+      } else {
+        bgmPlaying = true;
+        icon.textContent = '🎶';
+        btn.classList.remove('bg-amber-100');
+        btn.classList.add('bg-amber-300');
+
+        // Melodi ceria lagu anak (C Major ceria dengan akor pengiring lembut)
+        const melody = [
+          { f: 523.25, b: 261.63 }, // C5 + C4
+          { f: 659.25, b: 0 },      // E5
+          { f: 783.99, b: 392.00 }, // G5 + G4
+          { f: 659.25, b: 0 },      // E5
+          { f: 698.46, b: 349.23 }, // F5 + F4
+          { f: 880.00, b: 0 },      // A5
+          { f: 783.99, b: 392.00 }, // G5 + G4
+          { f: 0,      b: 0 },      // Jeda napas
+          { f: 659.25, b: 261.63 }, // E5 + C4
+          { f: 587.33, b: 0 },      // D5
+          { f: 523.25, b: 392.00 }, // C5 + G4
+          { f: 587.33, b: 0 },      // D5
+          { f: 659.25, b: 261.63 }, // E5 + C4
+          { f: 523.25, b: 0 },      // C5
+          { f: 523.25, b: 261.63 }, // C5 + C4
+          { f: 0,      b: 0 }       // Jeda napas
+        ];
+        let step = 0;
+        bgmInterval = setInterval(() => {
+          if (!bgmPlaying) return;
+          try {
+            const note = melody[step % melody.length];
+            const now = audioCtx.currentTime;
+
+            // Nada utama (suara denting marimba / bell ceria)
+            if (note.f > 0) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(note.f, now);
+              gain.gain.setValueAtTime(0.045, now);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.38);
+            }
+
+            // Nada pengiring lembut (bass halus)
+            if (note.b > 0) {
+              const bassOsc = audioCtx.createOscillator();
+              const bassGain = audioCtx.createGain();
+              bassOsc.type = 'sine';
+              bassOsc.frequency.setValueAtTime(note.b, now);
+              bassGain.gain.setValueAtTime(0.035, now);
+              bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+              bassOsc.connect(bassGain);
+              bassGain.connect(audioCtx.destination);
+              bassOsc.start(now);
+              bassOsc.stop(now + 0.55);
+            }
+
+            step++;
+          } catch (e) {}
+        }, 380);
+      }
+    }
+
+    // Suara Narator Bahasa Indonesia
+    function speak(text, saveAsInstruction = false) {
+      if (saveAsInstruction) {
+        currentInstructionText = text;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID';
+        utterance.rate = 0.88; // Tempo sedikit lambat agar jelas bagi siswa SDLB
+        utterance.pitch = 1.1; // Nada ramah & ceria
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function repeatInstruction() {
+      playPopSound();
+      speak(currentInstructionText, false);
+    }
+
+    // Kontrol Mode Layar Penuh (Fullscreen) untuk Papan Interaktif Digital (PID)
+    let isSimulatedFullscreen = false;
+
+    async function toggleFullscreen() {
+      playPopSound();
+      const stage = document.getElementById('pid-stage');
+      const nativeFsElem = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+
+      if (!nativeFsElem && !isSimulatedFullscreen) {
+        try {
+          if (stage.requestFullscreen) {
+            await stage.requestFullscreen();
+          } else if (stage.webkitRequestFullscreen) {
+            await stage.webkitRequestFullscreen();
+          } else if (stage.msRequestFullscreen) {
+            await stage.msRequestFullscreen();
+          } else {
+            throw new Error("Fullscreen API tidak tersedia");
+          }
+        } catch (e) {
+          // Fallback layar penuh dalam viewport jika berada di dalam iframe yang membatasi Fullscreen API
+          isSimulatedFullscreen = true;
+          stage.classList.add('is-fullscreen');
+          document.body.style.overflow = 'hidden';
+          updateFullscreenButton();
+        }
+      } else {
+        try {
+          if (nativeFsElem) {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+              await document.msExitFullscreen();
+            }
+          }
+        } catch (e) {
+          console.warn(e);
+        }
+        isSimulatedFullscreen = false;
+        stage.classList.remove('is-fullscreen');
+        document.body.style.overflow = '';
+        updateFullscreenButton();
+      }
+    }
+
+    function updateFullscreenButton() {
+      const stage = document.getElementById('pid-stage');
+      const nativeFsElem = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      const isFs = !!(nativeFsElem || isSimulatedFullscreen);
+
+      if (stage && !nativeFsElem && !isSimulatedFullscreen) {
+        stage.classList.remove('is-fullscreen');
+        document.body.style.overflow = '';
+      }
+
+      const icon = document.getElementById('fs-icon');
+      const text = document.getElementById('fs-text');
+      const btn = document.getElementById('btn-fullscreen');
+      if (icon && text && btn) {
+        icon.textContent = isFs ? '🗗' : '⛶';
+        text.textContent = isFs ? 'Keluar' : 'Layar Penuh';
+        btn.title = isFs ? 'Keluar dari Layar Penuh' : 'Mode Layar Penuh PID';
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+    document.addEventListener('mozfullscreenchange', updateFullscreenButton);
+    document.addEventListener('MSFullscreenChange', updateFullscreenButton);
+
+    /**
+     * =========================================================================
+     * 2. MODAL UMPAN BALIK POSITIF (TANPA HUKUMAN / TANPA SILANG MERAH)
+     * =========================================================================
+     */
+    const positivePhrases = ["Hebat!", "Bagus!", "Pintar!", "Yeay, benar!"];
+    const gentlePhrases = ["Ayo coba lagi!", "Tidak apa-apa!", "Ayo kita hitung bersama!"];
+    let afterFeedbackCallback = null;
+
+    function showFeedback(isCorrect, customMessage = "", callback = null) {
+      const modal = document.getElementById('feedback-modal');
+      const card = document.getElementById('feedback-card');
+      const emoji = document.getElementById('feedback-emoji');
+      const title = document.getElementById('feedback-title');
+      const desc = document.getElementById('feedback-desc');
+
+      afterFeedbackCallback = callback;
+
+      if (isCorrect) {
+        playSuccessSound();
+        const phrase = positivePhrases[Math.floor(Math.random() * positivePhrases.length)];
+        card.className = "bg-white border-8 border-green-400 rounded-3xl p-6 sm:p-10 max-w-md w-full text-center shadow-2xl animate-pop";
+        emoji.textContent = ["🌟", "🎉", "🏆", "👏"][Math.floor(Math.random() * 4)];
+        title.textContent = phrase;
+        title.className = "text-4xl sm:text-5xl font-black text-green-600 mb-2";
+        desc.textContent = customMessage || "Kamu anak yang hebat!";
+        speak(`${phrase} ${desc.textContent}`, false);
+      } else {
+        playGentleTrySound();
+        const phrase = gentlePhrases[Math.floor(Math.random() * gentlePhrases.length)];
+        card.className = "bg-white border-8 border-amber-400 rounded-3xl p-6 sm:p-10 max-w-md w-full text-center shadow-2xl animate-pop";
+        emoji.textContent = "🤗";
+        title.textContent = phrase;
+        title.className = "text-3xl sm:text-4xl font-black text-amber-600 mb-2";
+        desc.textContent = customMessage || "Sentuh gambar yang lain ya!";
+        speak(`${phrase} ${desc.textContent}`, false);
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeFeedback() {
+      playPopSound();
+      document.getElementById('feedback-modal').classList.add('hidden');
+      if (afterFeedbackCallback) {
+        const cb = afterFeedbackCallback;
+        afterFeedbackCallback = null;
+        cb();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. STRUKTUR HALAMAN & STATE PEMBELAJARAN (8 BAGIAN SESUAI KETENTUAN)
+     * =========================================================================
+     */
+    const PAGES = [
+      { id: 'cover', title: '1. Halaman Sampul' },
+      { id: 'intro', title: '2. Pendahuluan' },
+      { id: 'materi', title: '3. Uraian Materi' },
+      { id: 'pendalaman', title: '4. Pendalaman Materi (Permainan)' },
+      { id: 'latihan', title: '5. Latihan Soal' },
+      { id: 'hots', title: '6. Studi Kasus & HOTS' },
+      { id: 'refleksi', title: '7. Refleksi Belajar' },
+      { id: 'penutup', title: '8. Penutup & Referensi' }
+    ];
+
+    let currentPage = 0;
+
+    // State Sub-Materi (10 Materi disusun bertahap dalam 5 kartu langkah agar tidak padat)
+    let materiStep = 0;
+    let selectedNumber = 3;
+    let countedApples = [];
+    let shouldSpeakMateriIntro = true;
+
+    // State Pendalaman Materi (3 Aktivitas Simulasi)
+    let gameTab = 0;
+    let basketOranges = 0;
+    let basketTarget = 4;
+    let shouldSpeakGameIntro = true;
+    let sortedShapes = { circle: false, triangle: false, square: false };
+    let matchedNumbers = { 2: false, 5: false };
+
+    // State Latihan Soal (7 Soal sesuai contoh prompt)
+    let quizIndex = 0;
+
+    // State Studi Kasus / HOTS (5 Soal kontekstual sesuai contoh prompt)
+    let hotsIndex = 0;
+
+    // State Refleksi
+    let selectedReflection = null;
+
+    function goToPage(index) {
+      playPopSound();
+      currentPage = Math.max(0, Math.min(PAGES.length - 1, index));
+      shouldSpeakMateriIntro = true;
+      shouldSpeakGameIntro = true;
+      renderPage();
+    }
+
+    function nextPage() {
+      if (currentPage < PAGES.length - 1) {
+        goToPage(currentPage + 1);
+      } else {
+        goToPage(0);
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        goToPage(currentPage - 1);
+      }
+    }
+
+    function resetCurrentActivity() {
+      playPopSound();
+      if (PAGES[currentPage].id === 'materi') {
+        countedApples = [];
+      } else if (PAGES[currentPage].id === 'pendalaman') {
+        basketOranges = 0;
+        basketTarget = Math.floor(Math.random() * 5) + 2; // 2..6
+        shouldSpeakGameIntro = true;
+        sortedShapes = { circle: false, triangle: false, square: false };
+        matchedNumbers = { 2: false, 5: false };
+      } else if (PAGES[currentPage].id === 'latihan') {
+        quizIndex = 0;
+      } else if (PAGES[currentPage].id === 'hots') {
+        hotsIndex = 0;
+      } else if (PAGES[currentPage].id === 'refleksi') {
+        selectedReflection = null;
+      }
+      renderPage();
+      speak("Ayo kita ulangi dari awal!", false);
+    }
+
+    function updateNavigationUI() {
+      const headerBadge = document.getElementById('header-badge');
+      if (headerBadge) {
+        headerBadge.textContent = PAGES[currentPage].title;
+      }
+
+      // Render titik langkah di atas
+      const dotsContainer = document.getElementById('step-dots');
+      if (dotsContainer) {
+        dotsContainer.innerHTML = PAGES.map((p, i) => `
+          <button onclick="goToPage(${i})" title="${p.title}"
+            class="w-8 h-8 rounded-full font-black text-sm transition-all ${
+              i === currentPage
+                ? 'bg-sky-500 text-white scale-110 ring-4 ring-sky-200'
+                : 'bg-white text-sky-700 border-2 border-sky-300 hover:bg-sky-100'
+            }">
+            ${i + 1}
+          </button>
+        `).join('');
+      }
+
+      // Atur tombol bawah
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnNextText = document.getElementById('btn-next-text');
+      const bottomBar = document.getElementById('bottom-bar');
+
+      if (currentPage === 0) {
+        bottomBar.classList.add('hidden');
+      } else {
+        bottomBar.classList.remove('hidden');
+        btnPrev.disabled = currentPage === 0;
+        if (currentPage === PAGES.length - 1) {
+          btnNextText.textContent = "Selesai";
+          btnNext.className = "btn-3d btn-pink-300 px-6 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl flex items-center gap-2";
+        } else {
+          btnNextText.textContent = "Lanjut";
+          btnNext.className = "btn-3d btn-green-300 px-6 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl flex items-center gap-2";
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. RENDER HALAMAN 1: SAMPUL (COVER)
+     * =========================================================================
+     */
+    function renderCover() {
+      speak("Halo! Ayo Belajar Matematika! Mata Pelajaran Matematika Dasar, Kelas 1 SDLB. Sentuh tombol Mulai Belajar!", true);
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center text-center px-4 py-2 relative">
+          <!-- Dekorasi Ilustrasi 3D Ceria di Sudut -->
+          <div class="hidden sm:flex absolute top-4 left-6 flex-col items-center animate-float">
+            <div class="sphere-3d w-16 h-16 flex items-center justify-center text-white font-black text-3xl">1</div>
+            <span class="text-4xl mt-2">🍎</span>
+          </div>
+          <div class="hidden sm:flex absolute top-4 right-6 flex-col items-center animate-float" style="animation-delay: 0.7s;">
+            <div class="cube-3d w-16 h-16 flex items-center justify-center text-white font-black text-3xl">2</div>
+            <span class="text-4xl mt-2">⭐</span>
+          </div>
+          <div class="hidden sm:flex absolute bottom-4 left-10 items-center gap-3 animate-float" style="animation-delay: 1.2s;">
+            <span class="text-5xl">⚽</span>
+            <div class="w-14 h-14 rounded-full bg-emerald-400 shadow-lg flex items-center justify-center text-white font-black text-2xl">3</div>
+          </div>
+          <div class="hidden sm:flex absolute bottom-4 right-10 items-center gap-3 animate-float" style="animation-delay: 0.4s;">
+            <!-- Segitiga SVG 3D -->
+            <svg class="w-16 h-16 pyramid-3d" viewBox="0 0 100 100">
+              <polygon points="50,10 90,85 10,85" fill="#facc15" stroke="#eab308" stroke-width="6" stroke-linejoin="round"/>
+            </svg>
+            <span class="text-5xl">🎈</span>
+          </div>
+
+          <!-- Lencana Identitas -->
+          <div class="flex flex-wrap justify-center gap-2 mb-4">
+            <span class="bg-sky-100 border-2 border-sky-400 text-sky-900 px-4 py-1.5 rounded-full font-extrabold text-base sm:text-xl">
+              📘 Mata Pelajaran: Matematika Dasar
+            </span>
+            <span class="bg-amber-100 border-2 border-amber-400 text-amber-900 px-4 py-1.5 rounded-full font-extrabold text-base sm:text-xl">
+              🏫 Kelas 1 SDLB
+            </span>
+          </div>
+
+          <!-- Judul Sampul -->
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-sky-600 tracking-tight drop-shadow-sm mb-3">
+            Ayo Belajar Matematika!
+          </h1>
+
+          <!-- Materi Utama -->
+          <p class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-700 bg-yellow-100 border-2 border-yellow-300 px-6 py-2.5 rounded-3xl mb-6 max-w-3xl">
+            Mengenal Angka, Menghitung Benda, dan Bentuk Geometri Dasar
+          </p>
+
+          <!-- Deretan Ilustrasi Konkret -->
+          <div class="flex items-center justify-center gap-4 sm:gap-8 text-5xl sm:text-6xl mb-8">
+            <span class="hover:scale-125 transition-transform cursor-pointer" onclick="speak('Ini apel merah')">🍎</span>
+            <span class="hover:scale-125 transition-transform cursor-pointer" onclick="speak('Ini bola sepak')">⚽</span>
+            <span class="hover:scale-125 transition-transform cursor-pointer" onclick="speak('Ini bintang kuning')">⭐</span>
+            <span class="hover:scale-125 transition-transform cursor-pointer" onclick="speak('Ini angka satu dua tiga')">🔢</span>
+          </div>
+
+          <!-- Tombol Mulai Besar -->
+          <button onclick="nextPage()" class="btn-3d btn-green-300 px-10 sm:px-14 py-5 rounded-3xl font-black text-2xl sm:text-4xl flex items-center gap-4 animate-bounce">
+            <span>▶️</span> <span>MULAI BELAJAR</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 5. RENDER HALAMAN 2: PENDAHULUAN (APERSEPSI & TUJUAN PEMBELAJARAN)
+     * =========================================================================
+     */
+    function renderIntro() {
+      const text = "Halo, teman-teman! Ayo kita belajar angka dan bentuk bersama! Coba sentuh gambar apel, bola, atau pensil di layar.";
+      speak(text, true);
+      return `
+        <div class="w-full max-w-5xl my-auto flex flex-col gap-3 sm:gap-4 py-1">
+          <!-- Sapaan & Apersepsi -->
+          <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4 sm:gap-5 shadow-sm">
+            <div class="text-6xl sm:text-7xl shrink-0 animate-float">🐻</div>
+            <div class="flex-1 text-center md:text-left">
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-amber-800 mb-1.5 leading-snug">
+                Halo, teman-teman! Ayo kita belajar angka dan bentuk bersama!
+              </h2>
+              <p class="text-base sm:text-xl font-bold text-slate-700 mb-3">
+                Coba lihat benda di meja ini. Sentuh gambarnya untuk mendengar namanya!
+              </p>
+              <!-- Benda Familiar Interaktif -->
+              <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                <button onclick="playPopSound(); speak('Ada dua apel merah. Satu, dua!')" class="btn-3d bg-white border-4 border-red-300 px-4 py-2 rounded-2xl flex items-center gap-2.5">
+                  <span class="text-3xl sm:text-4xl">🍎🍎</span>
+                  <span class="font-black text-lg sm:text-xl text-red-600">2 Apel</span>
+                </button>
+                <button onclick="playPopSound(); speak('Ada satu bola bulat!')" class="btn-3d bg-white border-4 border-sky-300 px-4 py-2 rounded-2xl flex items-center gap-2.5">
+                  <span class="text-3xl sm:text-4xl">⚽</span>
+                  <span class="font-black text-lg sm:text-xl text-sky-600">1 Bola</span>
+                </button>
+                <button onclick="playPopSound(); speak('Ada tiga pensil warna. Satu, dua, tiga!')" class="btn-3d bg-white border-4 border-emerald-300 px-4 py-2 rounded-2xl flex items-center gap-2.5">
+                  <span class="text-3xl sm:text-4xl">✏️✏️✏️</span>
+                  <span class="font-black text-lg sm:text-xl text-emerald-600">3 Pensil</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tujuan Pembelajaran Sederhana & Visual -->
+          <div class="bg-sky-50 border-4 border-sky-300 rounded-3xl p-4 sm:p-5">
+            <h3 class="text-xl sm:text-2xl font-black text-sky-800 mb-3 text-center">
+              🎯 Hari Ini Kita Akan Belajar:
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div onclick="speak('Satu. Mengenal angka 1 sampai 10 dan menghitung benda.')" class="bg-white border-2 border-sky-200 p-3 rounded-2xl text-center cursor-pointer hover:border-sky-500 transition-all">
+                <div class="text-4xl mb-1">🔢</div>
+                <p class="font-black text-lg sm:text-xl text-slate-800">Angka 1 – 10</p>
+                <p class="font-bold text-sm sm:text-base text-slate-600">Menghitung & mencocokkan benda</p>
+              </div>
+              <div onclick="speak('Dua. Membandingkan banyak, sedikit, dan sama banyak.')" class="bg-white border-2 border-sky-200 p-3 rounded-2xl text-center cursor-pointer hover:border-sky-500 transition-all">
+                <div class="text-4xl mb-1">🧺</div>
+                <p class="font-black text-lg sm:text-xl text-slate-800">Banyak & Sedikit</p>
+                <p class="font-bold text-sm sm:text-base text-slate-600">Lebih banyak & sama banyak</p>
+              </div>
+              <div onclick="speak('Tiga. Mengenal bentuk lingkaran, segitiga, dan persegi.')" class="bg-white border-2 border-sky-200 p-3 rounded-2xl text-center cursor-pointer hover:border-sky-500 transition-all">
+                <div class="text-4xl mb-1">🔺</div>
+                <p class="font-black text-lg sm:text-xl text-slate-800">Bentuk Dasar</p>
+                <p class="font-bold text-sm sm:text-base text-slate-600">Lingkaran, Segitiga, Persegi</p>
+              </div>
+              <div onclick="speak('Empat. Mengenal besar kecil, panjang pendek, dan urutan.')" class="bg-white border-2 border-sky-200 p-3 rounded-2xl text-center cursor-pointer hover:border-sky-500 transition-all">
+                <div class="text-4xl mb-1">🐘</div>
+                <p class="font-black text-lg sm:text-xl text-slate-800">Ukuran & Urutan</p>
+                <p class="font-bold text-sm sm:text-base text-slate-600">Besar-kecil & panjang-pendek</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 6. RENDER HALAMAN 3: URAIAN MATERI (10 MATERI BERTAHAP DALAM 5 TAHAP)
+     * =========================================================================
+     */
+    const MATERI_TABS = [
+      { label: "1. Angka 1–10", icon: "🔢" },
+      { label: "2. Banyak & Sedikit", icon: "🍎" },
+      { label: "3. Bentuk Geometri", icon: "🔵" },
+      { label: "4. Besar & Panjang", icon: "📏" },
+      { label: "5. Urutan Sederhana", icon: "🚂" }
+    ];
+
+    function setMateriStep(idx) {
+      playPopSound();
+      materiStep = idx;
+      countedApples = [];
+      shouldSpeakMateriIntro = true;
+      renderPage();
+    }
+
+    function selectNumberDemo(num) {
+      playPopSound();
+      selectedNumber = num;
+      countedApples = [];
+      shouldSpeakMateriIntro = false;
+      renderPage();
+      speak(`Ini angka ${num}. Ayo hitung apelnya!`, false);
+    }
+
+    function tapAppleToCount(idx) {
+      if (!countedApples.includes(idx)) {
+        countedApples.push(idx);
+        playTone(400 + countedApples.length * 60, 'triangle', 0.2);
+        const count = countedApples.length;
+        shouldSpeakMateriIntro = false;
+        renderPage();
+        if (count === selectedNumber) {
+          speak(`${count}! Semua ada ${selectedNumber} apel. Hebat!`, false);
+        } else {
+          speak(`${count}`, false);
+        }
+      } else {
+        speak(`Sudah dihitung! Total sekarang ${countedApples.length}.`, false);
+      }
+    }
+
+    function renderMateri() {
+      const navPills = `
+        <div class="flex flex-wrap justify-center gap-2 mb-4 w-full">
+          ${MATERI_TABS.map((t, idx) => `
+            <button onclick="setMateriStep(${idx})" class="btn-3d px-4 py-2 rounded-2xl font-extrabold text-base sm:text-lg flex items-center gap-2 ${
+              materiStep === idx ? 'btn-blue-300 ring-4 ring-blue-200' : 'bg-white border-2 border-slate-300 text-slate-700'
+            }">
+              <span>${t.icon}</span> <span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      let bodyContent = '';
+
+      // TAHAP 1: Mengenal Angka 1-10, Menghitung Benda 1-10, Mencocokkan Angka & Jumlah
+      if (materiStep === 0) {
+        if (shouldSpeakMateriIntro) {
+          speak(`Pilih angka di atas, lalu sentuh gambar apel untuk menghitungnya!`, true);
+          shouldSpeakMateriIntro = false;
+        }
+        const applesHtml = Array.from({ length: selectedNumber }).map((_, i) => {
+          const isCounted = countedApples.includes(i);
+          const orderNum = countedApples.indexOf(i) + 1;
+          return `
+            <button onclick="tapAppleToCount(${i})"
+              class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border-4 transition-all flex items-center justify-center text-5xl sm:text-6xl ${
+                isCounted
+                  ? 'bg-green-100 border-green-500 scale-105 shadow-md'
+                  : 'bg-white border-amber-300 hover:scale-105 shadow-sm'
+              }">
+              🍎
+              ${isCounted ? `<span class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-green-600 text-white font-black text-xl flex items-center justify-center shadow">${orderNum}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        bodyContent = `
+          <div class="w-full max-w-5xl bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-6 flex flex-col items-center gap-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-800 text-center">
+              Mengenal Angka 1–10 & Menghitung Benda
+            </h2>
+            <!-- Tombol Angka 1 - 10 -->
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 w-full max-w-3xl">
+              ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+                <button onclick="selectNumberDemo(${n})" class="btn-3d py-3 rounded-2xl font-black text-2xl sm:text-3xl ${
+                  selectedNumber === n ? 'btn-pink-300' : 'bg-sky-100 text-sky-900 border-2 border-sky-300'
+                }">${n}</button>
+              `).join('')}
+            </div>
+
+            <!-- Area Konkret Angka & Benda -->
+            <div class="w-full bg-amber-50 border-4 border-amber-200 rounded-3xl p-4 sm:p-6 flex flex-col md:flex-row items-center justify-around gap-6">
+              <div class="flex flex-col items-center">
+                <span class="text-lg font-extrabold text-slate-600 mb-1">Angka</span>
+                <div onclick="speak('Ini angka ${selectedNumber}')" class="sphere-3d w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center text-white font-black text-6xl sm:text-7xl cursor-pointer">
+                  ${selectedNumber}
+                </div>
+              </div>
+
+              <div class="text-4xl font-black text-amber-500 hidden md:block">➡️</div>
+
+              <div class="flex-1 flex flex-col items-center">
+                <span class="text-lg sm:text-xl font-extrabold text-slate-700 mb-3 text-center">
+                  Sentuh setiap apel untuk menghitung (${countedApples.length} / ${selectedNumber}):
+                </span>
+                <div class="flex flex-wrap justify-center gap-3">
+                  ${applesHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // TAHAP 2: Banyak & Sedikit, Lebih Banyak & Lebih Sedikit, Sama Banyak
+      else if (materiStep === 1) {
+        speak("Ayo bandingkan jumlah benda! Sentuh setiap kartu untuk mendengar penjelasannya.", true);
+        bodyContent = `
+          <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Banyak dan Sedikit -->
+            <div onclick="playPopSound(); speak('Keranjang kiri berisi banyak jeruk. Keranjang kanan berisi sedikit jeruk.')"
+              class="btn-3d bg-white border-4 border-orange-300 rounded-3xl p-5 flex flex-col items-center text-center cursor-pointer">
+              <span class="bg-orange-100 text-orange-800 font-black px-4 py-1 rounded-full text-lg mb-3">Banyak & Sedikit</span>
+              <div class="w-full flex justify-around items-end gap-2 my-2">
+                <div class="bg-orange-50 border-2 border-orange-300 rounded-2xl p-3 flex-1">
+                  <div class="text-3xl leading-tight">🍊🍊🍊<br>🍊🍊🍊</div>
+                  <p class="font-black text-xl text-orange-700 mt-2">BANYAK</p>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 flex-1">
+                  <div class="text-3xl leading-tight py-4">🍊</div>
+                  <p class="font-black text-xl text-slate-600 mt-2">SEDIKIT</p>
+                </div>
+              </div>
+              <p class="font-bold text-slate-600 mt-2">🔊 Sentuh untuk dengar</p>
+            </div>
+
+            <!-- Lebih Banyak dan Lebih Sedikit -->
+            <div onclick="playPopSound(); speak('Empat bola lebih banyak daripada dua bola. Dua bola lebih sedikit daripada empat bola.')"
+              class="btn-3d bg-white border-4 border-sky-300 rounded-3xl p-5 flex flex-col items-center text-center cursor-pointer">
+              <span class="bg-sky-100 text-sky-800 font-black px-4 py-1 rounded-full text-lg mb-3">Lebih Banyak & Lebih Sedikit</span>
+              <div class="w-full flex flex-col gap-3 my-2">
+                <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-2.5 flex items-center justify-between">
+                  <span class="text-3xl">⚽⚽⚽⚽</span>
+                  <span class="font-black text-base text-sky-800 bg-sky-200 px-2 py-1 rounded-xl">Lebih Banyak (4)</span>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-2.5 flex items-center justify-between">
+                  <span class="text-3xl">⚽⚽</span>
+                  <span class="font-black text-base text-slate-700 bg-slate-200 px-2 py-1 rounded-xl">Lebih Sedikit (2)</span>
+                </div>
+              </div>
+              <p class="font-bold text-slate-600 mt-2">🔊 Sentuh untuk dengar</p>
+            </div>
+
+            <!-- Sama Banyak -->
+            <div onclick="playPopSound(); speak('Tiga kelinci dan tiga wortel jumlahnya sama banyak!')"
+              class="btn-3d bg-white border-4 border-emerald-300 rounded-3xl p-5 flex flex-col items-center text-center cursor-pointer">
+              <span class="bg-emerald-100 text-emerald-800 font-black px-4 py-1 rounded-full text-lg mb-3">Sama Banyak</span>
+              <div class="w-full bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 my-2 flex flex-col gap-2">
+                <div class="text-4xl tracking-widest">🐰 🐰 🐰</div>
+                <div class="text-xl font-black text-emerald-600">⬇️ ⬇️ ⬇️</div>
+                <div class="text-4xl tracking-widest">🥕 🥕 🥕</div>
+              </div>
+              <p class="font-black text-xl text-emerald-700">SAMA BANYAK (3 = 3)</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // TAHAP 3: Bentuk Geometri Dasar (Lingkaran, Segitiga, Persegi)
+      else if (materiStep === 2) {
+        speak("Ayo mengenal bentuk geometri dasar! Ada lingkaran, segitiga, dan persegi. Sentuh bentuknya!", true);
+        bodyContent = `
+          <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Lingkaran -->
+            <div onclick="playPopSound(); speak('Ini lingkaran. Bentuknya bulat seperti bola dan roda.')"
+              class="btn-3d bg-white border-4 border-red-300 rounded-3xl p-6 flex flex-col items-center text-center cursor-pointer">
+              <div class="sphere-3d w-32 h-32 mb-4"></div>
+              <h3 class="text-3xl font-black text-red-600 mb-2">Lingkaran</h3>
+              <p class="text-lg font-bold text-slate-600 mb-3">Bulat tanpa sudut</p>
+              <div class="bg-red-50 px-4 py-2 rounded-2xl text-2xl font-extrabold text-slate-700">
+                Contoh: ⚽ Bola, 🍩 Donat
+              </div>
+            </div>
+
+            <!-- Segitiga -->
+            <div onclick="playPopSound(); speak('Ini segitiga. Punya tiga sisi lurus seperti potongan pizza.')"
+              class="btn-3d bg-white border-4 border-amber-300 rounded-3xl p-6 flex flex-col items-center text-center cursor-pointer">
+              <svg class="w-32 h-32 mb-4 pyramid-3d" viewBox="0 0 100 100">
+                <polygon points="50,8 92,88 8,88" fill="#facc15" stroke="#ca8a04" stroke-width="5" stroke-linejoin="round"/>
+              </svg>
+              <h3 class="text-3xl font-black text-amber-600 mb-2">Segitiga</h3>
+              <p class="text-lg font-bold text-slate-600 mb-3">Punya 3 sisi lurus</p>
+              <div class="bg-amber-50 px-4 py-2 rounded-2xl text-2xl font-extrabold text-slate-700">
+                Contoh: 🍕 Pizza, ⛺ Tenda
+              </div>
+            </div>
+
+            <!-- Persegi -->
+            <div onclick="playPopSound(); speak('Ini persegi. Punya empat sisi sama panjang seperti kotak kado.')"
+              class="btn-3d bg-white border-4 border-blue-300 rounded-3xl p-6 flex flex-col items-center text-center cursor-pointer">
+              <div class="cube-3d w-28 h-28 mb-6 mt-2"></div>
+              <h3 class="text-3xl font-black text-blue-600 mb-2">Persegi</h3>
+              <p class="text-lg font-bold text-slate-600 mb-3">Punya 4 sisi sama panjang</p>
+              <div class="bg-blue-50 px-4 py-2 rounded-2xl text-2xl font-extrabold text-slate-700">
+                Contoh: 🎁 Kado, 🪟 Jendela
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // TAHAP 4: Besar & Kecil, Panjang & Pendek
+      else if (materiStep === 3) {
+        speak("Ayo lihat ukuran benda! Gajah besar dan tikus kecil. Pensil panjang dan pensil pendek.", true);
+        bodyContent = `
+          <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Besar dan Kecil -->
+            <div onclick="playPopSound(); speak('Gajah itu besar. Tikus itu kecil.')"
+              class="btn-3d bg-white border-4 border-purple-300 rounded-3xl p-6 flex flex-col items-center text-center cursor-pointer">
+              <h3 class="text-2xl sm:text-3xl font-black text-purple-700 mb-4">Besar & Kecil</h3>
+              <div class="flex items-end justify-around w-full py-4 bg-purple-50 rounded-2xl px-4">
+                <div class="flex flex-col items-center">
+                  <span class="text-8xl">🐘</span>
+                  <span class="mt-2 bg-purple-600 text-white font-black text-xl px-5 py-1.5 rounded-full">BESAR</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-4xl">🐁</span>
+                  <span class="mt-2 bg-purple-200 text-purple-900 font-black text-xl px-5 py-1.5 rounded-full">KECIL</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panjang dan Pendek -->
+            <div onclick="playPopSound(); speak('Penggaris atas panjang. Pensil bawah pendek.')"
+              class="btn-3d bg-white border-4 border-teal-300 rounded-3xl p-6 flex flex-col items-center text-center cursor-pointer">
+              <h3 class="text-2xl sm:text-3xl font-black text-teal-700 mb-4">Panjang & Pendek</h3>
+              <div class="flex flex-col justify-center gap-5 w-full py-5 bg-teal-50 rounded-2xl px-6">
+                <div class="flex items-center gap-3">
+                  <div class="h-8 bg-teal-500 rounded-full flex-1 shadow flex items-center justify-center text-white font-black">📏 PANJANG</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="h-8 bg-amber-400 rounded-full w-2/5 shadow flex items-center justify-center text-slate-900 font-black">✏️ PENDEK</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // TAHAP 5: Mengenal Urutan Sederhana
+      else if (materiStep === 4) {
+        speak("Ayo mengenal urutan sederhana! Lihat urutan angka 1, 2, 3, 4 dan pola warna merah, kuning, merah, kuning.", true);
+        bodyContent = `
+          <div class="w-full max-w-5xl flex flex-col gap-5">
+            <!-- Urutan Angka & Ukuran -->
+            <div onclick="playPopSound(); speak('Urutan dari kecil ke besar: satu, dua, tiga, empat!')"
+              class="btn-3d bg-white border-4 border-sky-300 rounded-3xl p-5 flex flex-col items-center cursor-pointer">
+              <h3 class="text-2xl font-black text-sky-800 mb-3">Urutan Angka & Ukuran (Kecil ➡️ Besar)</h3>
+              <div class="flex items-end justify-center gap-4 sm:gap-8">
+                <div class="flex flex-col items-center"><span class="text-3xl">⚽</span><span class="font-black text-2xl text-sky-700">1</span></div>
+                <div class="flex flex-col items-center"><span class="text-4xl">⚽</span><span class="font-black text-2xl text-sky-700">2</span></div>
+                <div class="flex flex-col items-center"><span class="text-5xl">⚽</span><span class="font-black text-2xl text-sky-700">3</span></div>
+                <div class="flex flex-col items-center"><span class="text-6xl">⚽</span><span class="font-black text-2xl text-sky-700">4</span></div>
+              </div>
+            </div>
+
+            <!-- Urutan Pola Warna -->
+            <div onclick="playPopSound(); speak('Urutan pola buah: Apel merah, pisang kuning, apel merah, pisang kuning!')"
+              class="btn-3d bg-white border-4 border-amber-300 rounded-3xl p-5 flex flex-col items-center cursor-pointer">
+              <h3 class="text-2xl font-black text-amber-800 mb-3">Urutan Pola Selang-Seling</h3>
+              <div class="flex flex-wrap items-center justify-center gap-4 text-5xl sm:text-6xl">
+                <span class="bg-red-50 p-3 rounded-2xl border-2 border-red-300">🍎</span>
+                <span class="text-3xl text-slate-400">➡️</span>
+                <span class="bg-yellow-50 p-3 rounded-2xl border-2 border-yellow-300">🍌</span>
+                <span class="text-3xl text-slate-400">➡️</span>
+                <span class="bg-red-50 p-3 rounded-2xl border-2 border-red-300">🍎</span>
+                <span class="text-3xl text-slate-400">➡️</span>
+                <span class="bg-yellow-50 p-3 rounded-2xl border-2 border-yellow-300">🍌</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-start">
+          ${navPills}
+          <div class="flex-1 w-full flex items-center justify-center">
+            ${bodyContent}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 7. RENDER HALAMAN 4: PENDALAMAN MATERI (SIMULASI & PERMAINAN INTERAKTIF)
+     * =========================================================================
+     */
+    function setGameTab(idx) {
+      playPopSound();
+      gameTab = idx;
+      shouldSpeakGameIntro = true;
+      renderPage();
+    }
+
+    function addOrangeToBasket() {
+      if (basketOranges < basketTarget) {
+        basketOranges++;
+        playTone(440 + basketOranges * 70, 'triangle', 0.2);
+        shouldSpeakGameIntro = false;
+        renderPage();
+        speak(`${basketOranges}`, false);
+
+        if (basketOranges === basketTarget) {
+          setTimeout(() => {
+            showFeedback(true, `Ada ${basketTarget} jeruk di dalam keranjang!`, () => {
+              basketOranges = 0;
+              basketTarget = (basketTarget % 5) + 2;
+              shouldSpeakGameIntro = true;
+              renderPage();
+            });
+          }, 950);
+        }
+      }
+    }
+
+    // State untuk mencocokkan bentuk (Klik atau Drag & Drop ramah PID)
+    let selectedShapeItem = null;
+    function selectShapeItem(shape) {
+      playPopSound();
+      selectedShapeItem = shape;
+      const names = { circle: 'Bola bulat', triangle: 'Potongan pizza segitiga', square: 'Kotak kado persegi' };
+      speak(`Kamu memilih ${names[shape]}. Sekarang sentuh kotak bentuk yang sama!`, false);
+      renderPage();
+    }
+
+    function dropShapeIntoBox(boxShape) {
+      if (!selectedShapeItem) {
+        speak("Sentuh gambar benda di atas terlebih dahulu ya!", false);
+        return;
+      }
+      if (selectedShapeItem === boxShape) {
+        sortedShapes[boxShape] = true;
+        selectedShapeItem = null;
+        const allDone = sortedShapes.circle && sortedShapes.triangle && sortedShapes.square;
+        showFeedback(true, "Bentuknya cocok sekali!", () => {
+          if (allDone) {
+            sortedShapes = { circle: false, triangle: false, square: false };
+          }
+          renderPage();
+        });
+      } else {
+        showFeedback(false, "Bentuknya belum sama. Ayo coba kotak bentuk yang lain!");
+      }
+    }
+
+    // Drag & Drop HTML5 pendukung sentuhan PID
+    function handleDragStart(e, shape) {
+      selectedShapeItem = shape;
+      e.dataTransfer.setData('text/plain', shape);
+    }
+    function handleDragOver(e) {
+      e.preventDefault();
+    }
+    function handleDrop(e, boxShape) {
+      e.preventDefault();
+      const shape = e.dataTransfer.getData('text/plain') || selectedShapeItem;
+      selectedShapeItem = shape;
+      dropShapeIntoBox(boxShape);
+    }
+
+    // Aktivitas 3: Memasangkan Angka dengan Jumlah Benda
+    let selectedNumCard = null;
+    function selectNumCard(n) {
+      playPopSound();
+      selectedNumCard = n;
+      speak(`Angka ${n}. Sentuh kelompok benda yang jumlahnya ${n}!`, false);
+      renderPage();
+    }
+    function matchNumToGroup(groupCount) {
+      if (!selectedNumCard) {
+        speak("Sentuh kartu angka di kiri dulu ya!", false);
+        return;
+      }
+      if (selectedNumCard === groupCount) {
+        matchedNumbers[groupCount] = true;
+        selectedNumCard = null;
+        showFeedback(true, `Angka ${groupCount} cocok dengan ${groupCount} benda!`, () => {
+          if (matchedNumbers[2] && matchedNumbers[5]) {
+            matchedNumbers = { 2: false, 5: false };
+          }
+          renderPage();
+        });
+      } else {
+        showFeedback(false, "Ayo hitung lagi jumlah bendanya!");
+      }
+    }
+
+    function renderPendalaman() {
+      const tabs = `
+        <div class="flex flex-wrap justify-center gap-3 mb-4">
+          <button onclick="setGameTab(0)" class="btn-3d px-5 py-2.5 rounded-2xl font-extrabold text-lg ${gameTab === 0 ? 'btn-orange-300' : 'bg-white border-2 border-slate-300'}">
+            🧺 1. Isi Keranjang Jeruk
+          </button>
+          <button onclick="setGameTab(1)" class="btn-3d px-5 py-2.5 rounded-2xl font-extrabold text-lg ${gameTab === 1 ? 'btn-purple-300' : 'bg-white border-2 border-slate-300'}">
+            🔷 2. Kelompokkan Bentuk
+          </button>
+          <button onclick="setGameTab(2)" class="btn-3d px-5 py-2.5 rounded-2xl font-extrabold text-lg ${gameTab === 2 ? 'btn-blue-300' : 'bg-white border-2 border-slate-300'}">
+            🔗 3. Pasangkan Angka
+          </button>
+        </div>
+      `;
+
+      let simBody = '';
+
+      if (gameTab === 0) {
+        if (shouldSpeakGameIntro) {
+          speak(`Ayo masukkan ${basketTarget} jeruk ke dalam keranjang! Sentuh tombol jeruk.`, true);
+          shouldSpeakGameIntro = false;
+        }
+        simBody = `
+          <div class="w-full max-w-4xl bg-amber-50 border-4 border-amber-300 rounded-3xl p-6 flex flex-col items-center text-center">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-900 mb-2">
+              Masukkan <span class="text-orange-600 text-4xl underline">${basketTarget}</span> Jeruk ke Keranjang!
+            </h2>
+            <p class="text-lg font-bold text-slate-600 mb-4">Sentuh jeruk di bawah untuk memasukkannya ke keranjang</p>
+
+            <button onclick="addOrangeToBasket()" class="btn-3d bg-white border-4 border-orange-400 px-8 py-4 rounded-3xl text-5xl sm:text-6xl mb-6 flex items-center gap-3">
+              <span>🍊</span> <span class="text-2xl font-black text-orange-600">+ Tambah Jeruk</span>
+            </button>
+
+            <!-- Keranjang Visual -->
+            <div class="w-full max-w-xl min-h-36 bg-amber-200 border-4 border-amber-600 rounded-b-3xl rounded-t-xl p-4 flex flex-col items-center justify-center">
+              <div class="flex flex-wrap justify-center gap-3 text-5xl mb-2">
+                ${basketOranges === 0 ? '<span class="text-amber-700/50 text-xl font-extrabold">Keranjang masih kosong...</span>' : '🍊'.repeat(basketOranges)}
+              </div>
+              <span class="bg-amber-800 text-white font-black px-5 py-1 rounded-full text-xl">
+                Isi Keranjang: ${basketOranges} / ${basketTarget}
+              </span>
+            </div>
+          </div>
+        `;
+      } else if (gameTab === 1) {
+        speak("Pasangkan benda dengan bentuknya! Sentuh atau seret benda ke kotak bentuk yang sama.", true);
+        simBody = `
+          <div class="w-full max-w-4xl bg-purple-50 border-4 border-purple-300 rounded-3xl p-5 flex flex-col items-center">
+            <h2 class="text-2xl font-black text-purple-900 mb-4 text-center">
+              Sentuh Benda Lalu Sentuh Kotak Bentuknya (Atau Seret)
+            </h2>
+
+            <!-- Benda yang akan dipasangkan -->
+            <div class="flex justify-center gap-6 mb-6">
+              ${!sortedShapes.triangle ? `
+                <div draggable="true" ondragstart="handleDragStart(event, 'triangle')" onclick="selectShapeItem('triangle')"
+                  class="btn-3d bg-white border-4 ${selectedShapeItem === 'triangle' ? 'border-amber-500 scale-110 ring-4 ring-amber-200' : 'border-slate-300'} p-4 rounded-3xl cursor-pointer text-center">
+                  <div class="text-6xl">🍕</div>
+                  <span class="font-black text-lg">Pizza</span>
+                </div>` : ''}
+              ${!sortedShapes.circle ? `
+                <div draggable="true" ondragstart="handleDragStart(event, 'circle')" onclick="selectShapeItem('circle')"
+                  class="btn-3d bg-white border-4 ${selectedShapeItem === 'circle' ? 'border-red-500 scale-110 ring-4 ring-red-200' : 'border-slate-300'} p-4 rounded-3xl cursor-pointer text-center">
+                  <div class="text-6xl">⚽</div>
+                  <span class="font-black text-lg">Bola</span>
+                </div>` : ''}
+              ${!sortedShapes.square ? `
+                <div draggable="true" ondragstart="handleDragStart(event, 'square')" onclick="selectShapeItem('square')"
+                  class="btn-3d bg-white border-4 ${selectedShapeItem === 'square' ? 'border-blue-500 scale-110 ring-4 ring-blue-200' : 'border-slate-300'} p-4 rounded-3xl cursor-pointer text-center">
+                  <div class="text-6xl">🎁</div>
+                  <span class="font-black text-lg">Kado</span>
+                </div>` : ''}
+            </div>
+
+            <!-- Target Kotak Geometri -->
+            <div class="grid grid-cols-3 gap-4 w-full">
+              <div ondragover="handleDragOver(event)" ondrop="handleDrop(event, 'circle')" onclick="dropShapeIntoBox('circle')"
+                class="bg-white border-4 border-dashed border-red-400 rounded-3xl p-4 flex flex-col items-center justify-center min-h-40 cursor-pointer hover:bg-red-50">
+                <div class="w-16 h-16 rounded-full bg-red-500 mb-2"></div>
+                <span class="font-black text-xl text-red-700">Lingkaran</span>
+                ${sortedShapes.circle ? '<span class="text-4xl mt-1">⚽ ✅</span>' : ''}
+              </div>
+
+              <div ondragover="handleDragOver(event)" ondrop="handleDrop(event, 'triangle')" onclick="dropShapeIntoBox('triangle')"
+                class="bg-white border-4 border-dashed border-amber-400 rounded-3xl p-4 flex flex-col items-center justify-center min-h-40 cursor-pointer hover:bg-amber-50">
+                <svg class="w-16 h-16 mb-2" viewBox="0 0 100 100"><polygon points="50,10 90,88 10,88" fill="#facc15"/></svg>
+                <span class="font-black text-xl text-amber-700">Segitiga</span>
+                ${sortedShapes.triangle ? '<span class="text-4xl mt-1">🍕 ✅</span>' : ''}
+              </div>
+
+              <div ondragover="handleDragOver(event)" ondrop="handleDrop(event, 'square')" onclick="dropShapeIntoBox('square')"
+                class="bg-white border-4 border-dashed border-blue-400 rounded-3xl p-4 flex flex-col items-center justify-center min-h-40 cursor-pointer hover:bg-blue-50">
+                <div class="w-16 h-16 rounded-xl bg-blue-500 mb-2"></div>
+                <span class="font-black text-xl text-blue-700">Persegi</span>
+                ${sortedShapes.square ? '<span class="text-4xl mt-1">🎁 ✅</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        speak("Pasangkan angka dengan jumlah benda yang sesuai! Sentuh angka, lalu sentuh kelompok bendanya.", true);
+        simBody = `
+          <div class="w-full max-w-4xl bg-sky-50 border-4 border-sky-300 rounded-3xl p-6 flex flex-col items-center">
+            <h2 class="text-2xl font-black text-sky-900 mb-5 text-center">
+              Pasangkan Angka dengan Jumlah Benda!
+            </h2>
+            <div class="grid grid-cols-2 gap-8 w-full max-w-2xl items-center">
+              <!-- Kolom Angka -->
+              <div class="flex flex-col gap-4">
+                <button onclick="selectNumCard(2)" class="btn-3d py-6 rounded-3xl font-black text-5xl ${
+                  matchedNumbers[2] ? 'bg-green-200 text-green-800 border-4 border-green-500' :
+                  selectedNumCard === 2 ? 'btn-pink-300 ring-4 ring-pink-200' : 'bg-white border-4 border-sky-400 text-sky-800'
+                }">2 ${matchedNumbers[2] ? '✅' : ''}</button>
+
+                <button onclick="selectNumCard(5)" class="btn-3d py-6 rounded-3xl font-black text-5xl ${
+                  matchedNumbers[5] ? 'bg-green-200 text-green-800 border-4 border-green-500' :
+                  selectedNumCard === 5 ? 'btn-pink-300 ring-4 ring-pink-200' : 'bg-white border-4 border-sky-400 text-sky-800'
+                }">5 ${matchedNumbers[5] ? '✅' : ''}</button>
+              </div>
+
+              <!-- Kolom Kelompok Benda -->
+              <div class="flex flex-col gap-4">
+                <button onclick="matchNumToGroup(5)" class="btn-3d py-6 px-4 rounded-3xl text-3xl sm:text-4xl ${
+                  matchedNumbers[5] ? 'bg-green-200 border-4 border-green-500' : 'bg-white border-4 border-amber-400'
+                }">⭐⭐⭐⭐⭐</button>
+
+                <button onclick="matchNumToGroup(2)" class="btn-3d py-6 px-4 rounded-3xl text-3xl sm:text-4xl ${
+                  matchedNumbers[2] ? 'bg-green-200 border-4 border-green-500' : 'bg-white border-4 border-amber-400'
+                }">🎈🎈</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="w-full h-full flex flex-col items-center">
+          ${tabs}
+          <div class="flex-1 w-full flex items-center justify-center">
+            ${simBody}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 8. RENDER HALAMAN 5: LATIHAN SOAL (7 SOAL INTERAKTIF TANPA BATAS WAKTU)
+     * =========================================================================
+     */
+    const QUIZ_QUESTIONS = [
+      {
+        q: "Ada berapa bola?",
+        visual: `<div class="text-6xl sm:text-7xl tracking-widest py-3">⚽ ⚽ ⚽ ⚽</div>`,
+        options: [
+          { label: "2", sub: "Dua", correct: false },
+          { label: "4", sub: "Empat", correct: true },
+          { label: "5", sub: "Lima", correct: false }
+        ]
+      },
+      {
+        q: "Pilih angka 3!",
+        visual: `<div class="text-5xl py-2">👆 Sentuh angka tiga</div>`,
+        options: [
+          { label: "1", sub: "Satu", correct: false },
+          { label: "3", sub: "Tiga", correct: true },
+          { label: "6", sub: "Enam", correct: false }
+        ]
+      },
+      {
+        q: "Mana yang jumlahnya 2?",
+        visual: `<div class="text-4xl py-2">Cari kelompok berisi 2 benda</div>`,
+        options: [
+          { label: "🍎🍎", sub: "Dua apel", correct: true },
+          { label: "🍎🍎🍎🍎", sub: "Empat apel", correct: false }
+        ]
+      },
+      {
+        q: "Pilih gambar lingkaran!",
+        visual: `<div class="text-4xl py-2">Mana bentuk yang bulat?</div>`,
+        options: [
+          { label: "🔴", sub: "Lingkaran", correct: true },
+          { label: "🔺", sub: "Segitiga", correct: false },
+          { label: "🟦", sub: "Persegi", correct: false }
+        ]
+      },
+      {
+        q: "Mana yang lebih banyak?",
+        visual: `<div class="text-4xl py-2">Sentuh buah yang lebih banyak</div>`,
+        options: [
+          { label: "🍌🍌", sub: "2 Pisang", correct: false },
+          { label: "🍌🍌🍌🍌🍌", sub: "5 Pisang", correct: true }
+        ]
+      },
+      {
+        q: "Mana benda yang lebih kecil?",
+        visual: `<div class="text-4xl py-2">Sentuh hewan yang kecil</div>`,
+        options: [
+          { label: "🐘", sub: "Gajah", correct: false },
+          { label: "🐜", sub: "Semut", correct: true }
+        ]
+      },
+      {
+        q: "Pilih benda yang panjang!",
+        visual: `<div class="text-4xl py-2">Sentuh kereta yang panjang</div>`,
+        options: [
+          { label: "🚂🚃🚃🚃", sub: "Kereta Panjang", correct: true },
+          { label: "🚂", sub: "Kereta Pendek", correct: false }
+        ]
+      }
+    ];
+
+    function answerQuiz(optIdx) {
+      const item = QUIZ_QUESTIONS[quizIndex];
+      const chosen = item.options[optIdx];
+      if (chosen.correct) {
+        showFeedback(true, `${chosen.sub} benar sekali!`, () => {
+          if (quizIndex < QUIZ_QUESTIONS.length - 1) {
+            quizIndex++;
+            renderPage();
+          } else {
+            quizIndex = 0;
+            nextPage();
+          }
+        });
+      } else {
+        showFeedback(false, "Ayo kita hitung dan lihat bersama lagi!");
+      }
+    }
+
+    function renderLatihan() {
+      const item = QUIZ_QUESTIONS[quizIndex];
+      speak(`Soal nomor ${quizIndex + 1}. ${item.q}`, true);
+
+      return `
+        <div class="w-full max-w-4xl bg-white border-4 border-sky-300 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-md">
+          <div class="flex items-center justify-between w-full mb-4">
+            <span class="bg-sky-100 text-sky-800 font-black px-4 py-1.5 rounded-full text-lg">
+              Latihan ${quizIndex + 1} dari ${QUIZ_QUESTIONS.length}
+            </span>
+            <button onclick="speak('${item.q}')" class="btn-3d btn-yellow-300 px-4 py-1.5 rounded-full font-extrabold text-base">
+              🔊 Dengar Soal
+            </button>
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-800 mb-3">${item.q}</h2>
+
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl px-6 py-4 mb-6 w-full">
+            ${item.visual}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-${item.options.length} gap-5 w-full">
+            ${item.options.map((opt, i) => `
+              <button onclick="answerQuiz(${i})"
+                class="btn-3d bg-sky-50 hover:bg-sky-100 border-4 border-sky-400 rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+                <span class="text-5xl sm:text-6xl font-black text-slate-900">${opt.label}</span>
+                <span class="text-xl font-extrabold text-sky-800">${opt.sub}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 9. RENDER HALAMAN 6: STUDI KASUS / SOAL HOTS SEDERHANA (5 KASUS KONKRET)
+     * =========================================================================
+     */
+    const HOTS_CASES = [
+      {
+        title: "Kasus 1: Apel Ani dan Budi",
+        story: "Ani memiliki 2 apel. Budi memiliki 3 apel. Siapa yang memiliki apel lebih banyak?",
+        scene: `
+          <div class="grid grid-cols-2 gap-4 w-full max-w-xl">
+            <div class="bg-pink-50 border-2 border-pink-300 p-4 rounded-2xl">
+              <div class="text-4xl mb-1">👧 Ani</div>
+              <div class="text-4xl">🍎🍎</div>
+            </div>
+            <div class="bg-blue-50 border-2 border-blue-300 p-4 rounded-2xl">
+              <div class="text-4xl mb-1">👦 Budi</div>
+              <div class="text-4xl">🍎🍎🍎</div>
+            </div>
+          </div>
+        `,
+        options: [
+          { label: "👧 Ani (2 Apel)", correct: false },
+          { label: "👦 Budi (3 Apel)", correct: true }
+        ]
+      },
+      {
+        title: "Kasus 2: Menghitung Bola Mainan",
+        story: "Ada 3 bola di kotak mainan. Pilih angka yang sesuai!",
+        scene: `<div class="text-6xl py-3 tracking-widest">🏀 🏀 🏀</div>`,
+        options: [
+          { label: "2", correct: false },
+          { label: "3", correct: true },
+          { label: "4", correct: false }
+        ]
+      },
+      {
+        title: "Kasus 3: Kelompok Sama Banyak",
+        story: "Ada dua kelompok benda. Mana kelompok yang jumlahnya sama banyak dengan 3 bintang?",
+        scene: `<div class="text-5xl py-2">Contoh: ⭐ ⭐ ⭐ (3 Bintang)</div>`,
+        options: [
+          { label: "🎈🎈🎈 (3 Balon)", correct: true },
+          { label: "🎈 (1 Balon)", correct: false }
+        ]
+      },
+      {
+        title: "Kasus 4: Memilih Kotak Kado",
+        story: "Ibu ingin menyimpan boneka besar. Mana kotak yang lebih besar?",
+        scene: `<div class="text-4xl py-2">Bandingkan ukuran dua kotak ini!</div>`,
+        options: [
+          { label: "📦 Kotak Besar", big: true, correct: true },
+          { label: "▫️ Kotak Kecil", big: false, correct: false }
+        ]
+      },
+      {
+        title: "Kasus 5: Pensil untuk Menggambar",
+        story: "Siti mencari pensil yang belum diraut. Mana pensil yang lebih panjang?",
+        scene: `<div class="text-4xl py-2">Lihat panjang kedua pensil!</div>`,
+        options: [
+          { label: "✏️ Pensil Pendek", correct: false },
+          { label: "✏️📏 Pensil Panjang", correct: true }
+        ]
+      }
+    ];
+
+    function answerHots(idx) {
+      const c = HOTS_CASES[hotsIndex];
+      if (c.options[idx].correct) {
+        showFeedback(true, "Analisis kamu hebat sekali!", () => {
+          if (hotsIndex < HOTS_CASES.length - 1) {
+            hotsIndex++;
+            renderPage();
+          } else {
+            hotsIndex = 0;
+            nextPage();
+          }
+        });
+      } else {
+        showFeedback(false, "Ayo perhatikan gambar ceritanya lagi ya!");
+      }
+    }
+
+    function renderHots() {
+      const c = HOTS_CASES[hotsIndex];
+      speak(`${c.title}. ${c.story}`, true);
+
+      return `
+        <div class="w-full max-w-4xl bg-white border-4 border-purple-300 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-md">
+          <div class="flex items-center justify-between w-full mb-3">
+            <span class="bg-purple-100 text-purple-900 font-black px-4 py-1.5 rounded-full text-lg">
+              Studi Kasus ${hotsIndex + 1} dari ${HOTS_CASES.length}
+            </span>
+            <button onclick="speak('${c.story}')" class="btn-3d btn-yellow-300 px-4 py-1.5 rounded-full font-extrabold text-base">
+              🔊 Ulangi Cerita
+            </button>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-black text-purple-800 mb-3">${c.story}</h2>
+
+          <div class="bg-purple-50/70 border-2 border-purple-200 rounded-3xl p-4 mb-6 w-full flex justify-center">
+            ${c.scene}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-${c.options.length} gap-5 w-full">
+            ${c.options.map((opt, i) => `
+              <button onclick="answerHots(${i})"
+                class="btn-3d bg-amber-50 hover:bg-amber-100 border-4 border-amber-400 rounded-3xl p-6 flex items-center justify-center">
+                <span class="${opt.big ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} font-black text-slate-900">${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 10. RENDER HALAMAN 7: REFLEKSI PROSES PEMBELAJARAN
+     * =========================================================================
+     */
+    const REFLECTIONS = [
+      { emoji: "😊", text: "Aku senang belajar." },
+      { emoji: "👍", text: "Aku bisa menghitung." },
+      { emoji: "⭐", text: "Aku bisa mengenal angka." },
+      { emoji: "🔵", text: "Aku bisa mengenal bentuk." },
+      { emoji: "🔄", text: "Aku ingin belajar lagi." }
+    ];
+
+    function chooseReflection(idx) {
+      selectedReflection = idx;
+      const item = REFLECTIONS[idx];
+      showFeedback(true, `${item.text} Terima kasih anak hebat!`, () => {
+        renderPage();
+      });
+    }
+
+    function renderRefleksi() {
+      speak("Bagaimana perasaanmu belajar hari ini? Sentuh gambar yang sesuai dengan perasaanmu!", true);
+      return `
+        <div class="w-full max-w-5xl bg-white border-4 border-pink-300 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center">
+          <h2 class="text-3xl sm:text-4xl font-black text-pink-700 mb-2">
+            Bagaimana Perasaanmu Belajar Hari Ini?
+          </h2>
+          <p class="text-xl font-bold text-slate-600 mb-6">
+            Sentuh gambar di bawah ini!
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
+            ${REFLECTIONS.map((r, i) => `
+              <button onclick="chooseReflection(${i})"
+                class="btn-3d p-5 rounded-3xl border-4 flex flex-col items-center justify-center gap-3 transition-all ${
+                  selectedReflection === i
+                    ? 'bg-pink-100 border-pink-500 scale-105 ring-4 ring-pink-200'
+                    : 'bg-sky-50 border-sky-300 hover:bg-sky-100'
+                }">
+                <span class="text-6xl sm:text-7xl">${r.emoji}</span>
+                <span class="font-black text-lg sm:text-xl text-slate-800 leading-snug">${r.text}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 11. RENDER HALAMAN 8: PENUTUP, APRESIASI, REFERENSI & IDENTITAS PENGEMBANG
+     * =========================================================================
+     */
+    function renderPenutup() {
+      speak("Hebat! Kamu sudah belajar matematika hari ini! Terima kasih sudah belajar bersama! Ayo belajar lagi!", true);
+      return `
+        <div class="w-full max-w-5xl flex flex-col gap-5">
+          <!-- Kartu Apresiasi Utama -->
+          <div class="bg-gradient-to-r from-amber-100 via-yellow-100 to-green-100 border-4 border-green-400 rounded-3xl p-6 text-center shadow-sm">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆🌟🎉</div>
+            <h2 class="text-3xl sm:text-5xl font-black text-green-700 mb-2">
+              Hebat! Kamu sudah belajar matematika hari ini!
+            </h2>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-700 mb-4">
+              Terima kasih sudah belajar bersama! Ayo belajar lagi!
+            </p>
+            <button onclick="goToPage(0)" class="btn-3d btn-blue-300 px-8 py-3.5 rounded-2xl font-black text-xl sm:text-2xl">
+              🔄 Ayo Belajar Lagi dari Awal
+            </button>
+          </div>
+
+          <!-- Referensi & Identitas Pengembang -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+            <div class="bg-white border-2 border-slate-300 rounded-2xl p-4">
+              <h3 class="font-black text-lg text-sky-800 mb-2">📚 Sumber Referensi</h3>
+              <ul class="text-sm sm:text-base font-bold text-slate-600 space-y-1 list-disc list-inside">
+                <li>Capaian Pembelajaran Matematika Fase A / Kelas 1 SDLB, Kemendikbudristek.</li>
+                <li>Buku Panduan Guru Matematika Sekolah Dasar Luar Biasa Kelas 1.</li>
+                <li>Grafis & Ikon: Vektor SVG Interaktif & Standar Unicode Emoji.</li>
+                <li>Audio & Suara: Web Speech API (Bahasa Indonesia) & Sintesis Audio Web.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white border-2 border-slate-300 rounded-2xl p-4">
+              <h3 class="font-black text-lg text-sky-800 mb-2">👩‍🏫 Identitas Pengembang</h3>
+              <div class="text-sm sm:text-base font-bold text-slate-700 space-y-1">
+                <p><strong>Penyusun:</strong> Zahratussyifa (Guru Wali Kelas 1 SKH/SDLB)</p>
+                <p><strong>Satuan Pendidikan:</strong> SKHN Kapuas Murung</p>
+                <p><strong>Media:</strong> Papan Interaktif Digital (PID) - Rasio 16:9</p>
+                <p><strong>Tahun:</strong> 2026</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 12. CONTROLLER UTAMA RENDER HALAMAN
+     * =========================================================================
+     */
+    function renderPage() {
+      updateNavigationUI();
+      const area = document.getElementById('content-area');
+      area.scrollTop = 0;
+      const pageId = PAGES[currentPage].id;
+
+      switch (pageId) {
+        case 'cover':      area.innerHTML = renderCover(); break;
+        case 'intro':      area.innerHTML = renderIntro(); break;
+        case 'materi':     area.innerHTML = renderMateri(); break;
+        case 'pendalaman': area.innerHTML = renderPendalaman(); break;
+        case 'latihan':    area.innerHTML = renderLatihan(); break;
+        case 'hots':       area.innerHTML = renderHots(); break;
+        case 'refleksi':   area.innerHTML = renderRefleksi(); break;
+        case 'penutup':    area.innerHTML = renderPenutup(); break;
+      }
+    }
+
+    // Inisialisasi awal saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPage();
+    });
+  </script>
+</body>
+</html>
